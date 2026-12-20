@@ -1,6 +1,4 @@
-/* Leave both empty to run in DEMO mode (data stays in this browser only).
-   Fill them in after creating your Supabase project (see README). The anon key is safe to be public. */
 window.ZAUQ_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://mtfifqqlmgaspnvsyixj.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im10ZmlmcXFsbWdhc3BudnN5aXhqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDY4MjcsImV4cCI6MjExMzMyMjgyN30.g0vVkEBuKIYDmRqLibKp6HFWy22eb_2OddG7MVFtrXg'
 };
