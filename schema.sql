@@ -1,0 +1,27 @@
+-- Run this once in Supabase: SQL Editor -> New query -> paste -> Run
+create table if not exists products   (id text primary key, data jsonb not null, created_at timestamptz default now());
+create table if not exists categories (id text primary key, data jsonb not null, created_at timestamptz default now());
+create table if not exists settings   (id text primary key, data jsonb not null, created_at timestamptz default now());
+create table if not exists orders     (id text primary key, data jsonb not null, created_at timestamptz default now());
+
+alter table products   enable row level security;
+alter table categories enable row level security;
+alter table settings   enable row level security;
+alter table orders     enable row level security;
+
+-- Everyone can read the shop; only the signed-in admin can change it
+create policy "public read products"   on products   for select using (true);
+create policy "public read categories" on categories for select using (true);
+create policy "public read settings"   on settings   for select using (true);
+create policy "admin write products"   on products   for all to authenticated using (true) with check (true);
+create policy "admin write categories" on categories for all to authenticated using (true) with check (true);
+create policy "admin write settings"   on settings   for all to authenticated using (true) with check (true);
+-- Orders contain customer data: admin only (customers place orders through the /api/order server function)
+create policy "admin orders" on orders for all to authenticated using (true) with check (true);
+
+-- Public image bucket for product photos
+insert into storage.buckets (id, name, public) values ('products', 'products', true) on conflict (id) do nothing;
+create policy "public read images"  on storage.objects for select using (bucket_id = 'products');
+create policy "admin upload images" on storage.objects for insert to authenticated with check (bucket_id = 'products');
+create policy "admin edit images"   on storage.objects for update to authenticated using (bucket_id = 'products');
+create policy "admin delete images" on storage.objects for delete to authenticated using (bucket_id = 'products');
