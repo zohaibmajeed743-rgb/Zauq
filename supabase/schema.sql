@@ -32,3 +32,22 @@ grant select on products, categories, settings to anon, authenticated;
 grant insert, update, delete on products, categories, settings to authenticated;
 grant all on orders to authenticated;
 grant all on all tables in schema public to service_role;
+
+-- ADMIN LOCK: only YOUR email may change data or read orders, even if someone signs up.
+-- Replace the email below with your admin email (keep it lowercase), then run.
+create or replace function is_admin() returns boolean language sql stable as
+$$ select lower(coalesce(auth.jwt() ->> 'email','')) = 'zohaibmajeed743@gmail.com' $$;
+drop policy if exists "admin write products" on products;
+drop policy if exists "admin write categories" on categories;
+drop policy if exists "admin write settings" on settings;
+drop policy if exists "admin orders" on orders;
+create policy "admin write products"   on products   for all to authenticated using (is_admin()) with check (is_admin());
+create policy "admin write categories" on categories for all to authenticated using (is_admin()) with check (is_admin());
+create policy "admin write settings"   on settings   for all to authenticated using (is_admin()) with check (is_admin());
+create policy "admin orders"           on orders     for all to authenticated using (is_admin()) with check (is_admin());
+drop policy if exists "admin upload images" on storage.objects;
+drop policy if exists "admin edit images" on storage.objects;
+drop policy if exists "admin delete images" on storage.objects;
+create policy "admin upload images" on storage.objects for insert to authenticated with check (bucket_id = 'products' and is_admin());
+create policy "admin edit images"   on storage.objects for update to authenticated using (bucket_id = 'products' and is_admin());
+create policy "admin delete images" on storage.objects for delete to authenticated using (bucket_id = 'products' and is_admin());

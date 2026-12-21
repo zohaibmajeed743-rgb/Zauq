@@ -1,6 +1,7 @@
-const { sb } = require('./_lib');
+const { sb, limited } = require('./_lib');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (limited(req, 'track', 15, 10 * 60 * 1000)) return res.status(429).json({ error: 'Too many attempts. Please wait a few minutes.' });
   try {
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const id = String(b.id || '').trim().toUpperCase(), digits = String(b.phone || '').replace(/\D/g, '').slice(-10);

@@ -1,10 +1,12 @@
-const { sb, settings, calcShipping, mail, wrap, itemsHtml, esc, money } = require('./_lib');
+const { limited, sb, settings, calcShipping, mail, wrap, itemsHtml, esc, money } = require('./_lib');
 const rid = () => 'ZQ-' + Math.random().toString(36).slice(2, 8).toUpperCase();
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (limited(req, 'order', 6, 10 * 60 * 1000)) return res.status(429).json({ error: 'Too many attempts. Please wait a few minutes and try again.' });
   try {
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+    if (b.website) return res.status(200).json({ ok: true, id: 'ZQ-000000', emailed: false });
     const c = b.customer || {}, pay = b.payment || {}, items = Array.isArray(b.items) ? b.items.slice(0, 40) : [];
     const clean = (v, n) => String(v || '').trim().slice(0, n);
     const cust = { name: clean(c.name, 80), phone: clean(c.phone, 20), email: clean(c.email, 120), city: clean(c.city, 60), zone: ['major', 'secondary', 'remote'].includes(c.zone) ? c.zone : 'secondary', address: clean(c.address, 300), notes: clean(c.notes, 300) };

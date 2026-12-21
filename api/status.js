@@ -1,4 +1,4 @@
-const { sb, settings, mail, wrap, itemsHtml, esc } = require('./_lib');
+const { isAdmin, limited, sb, settings, mail, wrap, itemsHtml, esc } = require('./_lib');
 const MSG = {
   confirmed: ['Your order is confirmed', 'Good news — your order is confirmed and is being prepared for dispatch.'],
   shipped: ['Your order is on its way', 'Your order has been handed to TCS for delivery.'],
@@ -9,9 +9,8 @@ const MSG = {
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   try {
-    const auth = req.headers.authorization || '';
-    const u = await fetch(process.env.SUPABASE_URL + '/auth/v1/user', { headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: auth } });
-    if (!u.ok) return res.status(401).json({ error: 'Not authorised' });
+    if (limited(req, 'status', 60, 10 * 60 * 1000)) return res.status(429).json({ error: 'Too many requests' });
+    if (!(await isAdmin(req.headers.authorization || ''))) return res.status(401).json({ error: 'Not authorised' });
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const r = await sb('orders?id=eq.' + encodeURIComponent(String(b.id)) + '&select=id,data');
     if (!r || !r[0]) return res.status(404).json({ error: 'Order not found' });
