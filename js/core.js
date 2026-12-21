@@ -107,7 +107,7 @@ const mem={};
 async function table(name){
   if(mem[name])return mem[name];
   let rows;
-  if(LIVE){const r=await sb(name+'?select=id,data,created_at&order=created_at.asc');rows=(r||[]).map(x=>Object.assign({id:x.id},x.data,{_created:x.created_at}))}
+  if(LIVE){const r=await sb(name+'?select=id,data,created_at&order=created_at.asc',{auth:name==='orders'});rows=(r||[]).map(x=>Object.assign({id:x.id},x.data,{_created:x.created_at}))}
   else rows=ls.get('zq_'+name,[]);
   return(mem[name]=rows);
 }
