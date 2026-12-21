@@ -29,7 +29,10 @@ function transport() {
 }
 async function mail(to, subject, html) {
   const t = transport(); if (!t) throw new Error('Email is not configured (GMAIL_USER / GMAIL_APP_PASSWORD)');
-  await t.sendMail({ from: `"${process.env.STORE_NAME || 'Zauq'}" <${process.env.GMAIL_USER}>`, to, subject, html });
+  const text = String(html).replace(/<(br|\/p|\/tr|\/h2|\/div)[^>]*>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\n{3,}/g, '\n\n').trim();
+  const info = await t.sendMail({ from: `"${process.env.STORE_NAME || 'Zauq'}" <${process.env.GMAIL_USER}>`, replyTo: process.env.ADMIN_EMAIL || process.env.GMAIL_USER, to, subject, html, text });
+  if (!info.accepted || !info.accepted.length) throw new Error('Mail not accepted for ' + to + ': ' + JSON.stringify(info.rejected));
+  console.log('mail sent to', to, info.response);
 }
 const wrap = (S, title, body) => `<div style="background:#F3EDDC;padding:24px;font-family:Arial,sans-serif;color:#12241B"><div style="max-width:560px;margin:auto;background:#FAF6EA;border-radius:18px;overflow:hidden"><div style="background:#0E2A1D;color:#F3EDDC;padding:22px 28px;font-family:Georgia,serif;font-size:28px">${esc(S.storeName)}</div><div style="padding:28px"><h2 style="font-family:Georgia,serif;font-weight:600;margin:0 0 14px;font-size:26px">${title}</h2>${body}<p style="margin-top:26px;color:#5E6B60;font-size:13px">Questions? Reply to this email${S.whatsapp ? ' or WhatsApp us on +' + esc(S.whatsapp) : ''}.</p></div></div></div>`;
 const itemsHtml = o => `<table style="width:100%;border-collapse:collapse;margin:14px 0">${o.items.map(i => `<tr><td style="padding:8px 0;border-bottom:1px solid #ddd">${i.qty} × ${esc(i.name)}${Object.values(i.opt || {}).length ? ' <small>(' + Object.values(i.opt).map(esc).join(', ') + ')</small>' : ''}</td><td style="padding:8px 0;border-bottom:1px solid #ddd;text-align:right">${money(i.price * i.qty)}</td></tr>`).join('')}

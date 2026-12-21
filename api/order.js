@@ -43,12 +43,14 @@ module.exports = async (req, res) => {
     for (const l of lines) { const p = map[l.id]; p.stock = Math.max(0, (p.stock | 0) - l.qty); map[l.id] = p; await sb('products?on_conflict=id', { method: 'POST', body: { id: l.id, data: p } }); }
 
     let emailed = false;
+    const payNote = method === 'online' ? `<p>We have received your transaction ID <b>${esc(txnId)}</b>. We will verify the payment and confirm your order shortly.</p>` : `<p>Please keep <b>${money(order.total)}</b> ready for the courier on delivery.</p>`;
     try {
-      const payNote = method === 'online' ? `<p>We have received your transaction ID <b>${esc(txnId)}</b>. We will verify the payment and confirm your order shortly.</p>` : `<p>Please keep <b>${money(order.total)}</b> ready for the courier on delivery.</p>`;
       await mail(cust.email, `Order ${order.id} received — ${S.storeName}`, wrap(S, 'Thank you, ' + esc(cust.name.split(' ')[0]) + '!', `<p>Your order <b>${order.id}</b> has been placed.</p>${itemsHtml(order)}<p><b>Delivering to:</b><br>${esc(cust.address)}, ${esc(cust.city)}<br>${esc(cust.phone)}</p>${payNote}`));
       emailed = true;
-      if (S.email) await mail(S.email, `New order ${order.id} — ${money(order.total)} (${method === 'cod' ? 'COD' : 'ONLINE'})`, wrap(S, 'New order', `<p><b>${esc(cust.name)}</b> · ${esc(cust.phone)} · ${esc(cust.email)}<br>${esc(cust.address)}, ${esc(cust.city)}</p>${itemsHtml(order)}<p>Payment: ${method === 'cod' ? 'Cash on Delivery' : 'Online — Txn ID <b>' + esc(txnId) + '</b>'}</p>${cust.notes ? '<p>Note: ' + esc(cust.notes) + '</p>' : ''}`));
-    } catch (e) { console.error('email failed', e.message); }
+    } catch (e) { console.error('customer email failed', e.message); }
+    try {
+      await mail(process.env.ADMIN_EMAIL || S.email, `New order ${order.id} — ${money(order.total)} (${method === 'cod' ? 'COD' : 'ONLINE'})`, wrap(S, 'New order', `<p><b>${esc(cust.name)}</b> · ${esc(cust.phone)} · ${esc(cust.email)}<br>${esc(cust.address)}, ${esc(cust.city)}</p>${itemsHtml(order)}<p>Payment: ${method === 'cod' ? 'Cash on Delivery' : 'Online — Txn ID <b>' + esc(txnId) + '</b>'}</p>${cust.notes ? '<p>Note: ' + esc(cust.notes) + '</p>' : ''}`));
+    } catch (e) { console.error('admin email failed', e.message); }
     return res.status(200).json({ ok: true, id: order.id, emailed, order });
   } catch (e) { console.error(e); return res.status(500).json({ error: 'Could not place the order. Please try again or message us on WhatsApp.' }); }
 };
