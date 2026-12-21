@@ -25,3 +25,10 @@ create policy "public read images"  on storage.objects for select using (bucket_
 create policy "admin upload images" on storage.objects for insert to authenticated with check (bucket_id = 'products');
 create policy "admin edit images"   on storage.objects for update to authenticated using (bucket_id = 'products');
 create policy "admin delete images" on storage.objects for delete to authenticated using (bucket_id = 'products');
+
+-- Table permissions (needed on newer Supabase projects)
+grant usage on schema public to anon, authenticated, service_role;
+grant select on products, categories, settings to anon, authenticated;
+grant insert, update, delete on products, categories, settings to authenticated;
+grant all on orders to authenticated;
+grant all on all tables in schema public to service_role;
