@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   try {
     if (limited(req, 'status', 60, 10 * 60 * 1000)) return res.status(429).json({ error: 'Too many requests' });
-    if (!(await isAdmin(req.headers.authorization || ''))) return res.status(401).json({ error: 'Not authorised' });
+    if (!(await isAdmin(req.headers['x-admin-token'] || ''))) return res.status(401).json({ error: 'Not authorised' });
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const r = await sb('orders?id=eq.' + encodeURIComponent(String(b.id)) + '&select=id,data');
     if (!r || !r[0]) return res.status(404).json({ error: 'Order not found' });

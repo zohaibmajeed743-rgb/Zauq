@@ -118,7 +118,7 @@ function ordersView(){
     $$('[data-o]').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
     $$('[data-sv]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.sv,o=orders.find(x=>x.id===id),st=$(`[data-s="${id}"]`).value,tr=$(`[data-tr="${id}"]`).value.trim(),prev=o.status;
       b.disabled=true;try{o.status=st;o.tracking=tr;await Store.saveOrder(o);
-        if(Store.LIVE&&(st!==prev||tr)){const t=await Store.token();const r=await fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({id})});toast(r.ok?'Saved. Customer emailed.':'Saved, but the email failed: '+((await r.json().catch(()=>({}))).error||r.status))}else toast('Saved');
+        if(Store.LIVE&&(st!==prev||tr)){const t=await Store.token();const r=await fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Token':'Bearer '+t},body:JSON.stringify({id})});toast(r.ok?'Saved. Customer emailed.':'Saved, but the email failed: '+((await r.json().catch(()=>({}))).error||r.status))}else toast('Saved');
         orders=await Store.orders();shell()}catch(x){fail(x);b.disabled=false}});};
   $('#main').innerHTML=`<h1>Orders</h1>${demoNote()}<div class="bar"><select class="sel" id="of"><option value="">All statuses</option>${STAT.map(s=>`<option value="${s}">${STATL[s]}</option>`).join('')}</select><button class="btn ghost" id="ex" style="margin-left:auto">Export CSV</button></div><div class="tw" id="ol"></div>`;
   $('#of').onchange=e=>{f=e.target.value;draw()};draw();
