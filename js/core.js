@@ -218,7 +218,7 @@ async function layout(){
   if(S.pixelId&&/^\d{5,20}$/.test(S.pixelId)){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',S.pixelId);fbq('track','PageView')}
   const nav=cats.map(c=>`<a href="shop.html?cat=${esc(c.id)}" data-t="${esc(c.name)}">${esc(c.name)}</a>`).join('');
   const wa=S.whatsapp?`<a class="wa" aria-label="WhatsApp" target="_blank" rel="noopener" href="https://wa.me/${esc(S.whatsapp)}?text=${encodeURIComponent('Assalam o Alaikum, I have a question about '+S.storeName)}"><svg viewBox="0 0 32 32"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.4.7 4.6 1.8 6.5L3 29l6.9-1.8c1.8 1 3.9 1.5 6.1 1.5 7.2 0 13-5.7 13-12.9S23.200 3 16 3zm0 23.500c-2 0-3.900-.5-5.500-1.500l-.4-.2-4 1 1.100-3.900-.3-.4a10.500 10.500 0 0 1-1.600-5.600C5.300 9.900 10.100 5.300 16 5.300s10.700 4.700 10.700 10.500S21.900 26.500 16 26.500zm5.900-7.800c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-1 1.200-.2.200-.4.200-.7.100-1.900-.9-3.100-1.700-4.300-3.800-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400-.3.300-1.200 1.100-1.200 2.800s1.200 3.300 1.400 3.500c.2.200 2.400 3.700 5.900 5.200 2.200.9 3 1 4.100.8.700-.1 1.900-.8 2.200-1.600.3-.8.300-1.400.2-1.600-.1-.2-.3-.2-.6-.4z"/></svg></a>`:'';
-  document.body.insertAdjacentHTML('afterbegin',`<div class="loader${(()=>{try{return sessionStorage.getItem('zq_seen')?' nt':''}catch(e){return''}})()}" id="loader"><span>Zauq</span></div>
+  document.body.insertAdjacentHTML('afterbegin',`<div class="loader${(()=>{try{return sessionStorage.getItem('zq_cur')?' cur':sessionStorage.getItem('zq_seen')?' nt':''}catch(e){return''}})()}" id="loader"><span>Zauq</span></div>
   ${S.announcement?`<div class="announce">${esc(S.announcement)}</div>`:''}
   <header class="hdr" id="hdr"><div class="hdr-in"><a class="brand" href="index.html"><img src="img/logo.png" alt=""><span>${esc(S.storeName)}</span><small>ذوق</small></a>
   <nav class="nav">${nav}</nav><div style="display:flex;gap:10px;align-items:center"><a class="wl-btn" href="wishlist.html" aria-label="Saved items">♡<b id="wlN"></b></a><button class="cart-btn" id="cartBtn" aria-label="Cart">Cart <b id="cartN">0</b></button><button class="menu-btn" id="menuBtn" aria-label="Menu" style="font-size:26px">☰</button></div></div></header>
@@ -239,7 +239,7 @@ async function layout(){
   Z.openCart=open;
   let ly=0;addEventListener('scroll',()=>{const y=scrollY;h.classList.toggle('scrolled',y>40);h.classList.toggle('hide',y>ly&&y>500&&!$('#drawer').classList.contains('on'));ly=y},{passive:true});
   document.addEventListener('cart',()=>{count();if($('#drawer').classList.contains('on'))drawer()});count();
-  {const hide=()=>{try{sessionStorage.setItem('zq_seen','1')}catch(e){}const l=$('#loader');if(l)l.classList.add('off')};Z.hideLoader=()=>setTimeout(hide,120);setTimeout(()=>{hide();document.documentElement.classList.add('pg-ready')},3000);addEventListener('pageshow',e=>{if(e.persisted){document.body.classList.remove('leaving');hide()}})}
+  {const hide=()=>{const l=$('#loader');if(l&&l.classList.contains('off'))return;try{sessionStorage.setItem('zq_seen','1');sessionStorage.removeItem('zq_cur')}catch(e){}if(l)l.classList.add('off')};Z.hideLoader=()=>setTimeout(hide,120);setTimeout(()=>{hide();document.documentElement.classList.add('pg-ready')},3000);addEventListener('pageshow',e=>{if(e.persisted){document.body.classList.remove('leaving');hide()}})}
 }
 function count(){const n=$('#cartN');if(n)n.textContent=Cart.count();const w=$('#wlN');if(w)w.textContent=Wish.ids.length||''}
 document.addEventListener('wish',()=>{count();$$('[data-wish]').forEach(b=>b.classList.toggle('on',Wish.has(b.dataset.wish)))});
@@ -305,6 +305,6 @@ Z.boot=async function(){
 };
 /* quick add (cards) */
 document.addEventListener('click',async e=>{const w=e.target.closest('[data-wish]');if(w){e.preventDefault();e.stopPropagation();const on=Wish.toggle(w.dataset.wish);toast(on?'Saved to your wishlist':'Removed from wishlist');return}const q=e.target.closest('[data-add]');if(!q)return;e.preventDefault();e.stopPropagation();
-  const p=await Store.product(q.dataset.add);if(!p)return;if(p.options&&p.options.length){location.href='product.html?id='+p.id;return}
+  const p=await Store.product(q.dataset.add);if(!p)return;if(p.options&&p.options.length){Z.go?Z.go('product.html?id='+p.id):location.href='product.html?id='+p.id;return}
   Cart.add(p.id,1);Z.flyToCart&&Z.flyToCart(q);toast(p.name+' added to cart');setTimeout(()=>Z.openCart&&Z.openCart(),700)});
 })();

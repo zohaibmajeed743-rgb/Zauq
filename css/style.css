@@ -597,3 +597,12 @@ body main,body .foot{animation:none!important}
 .soon-s{display:block;margin-top:18px;opacity:.65}
 .soon .foot{background:var(--deep)}
 @media(max-width:560px){.soon-b .btn{width:100%}.soon-cd div{min-width:62px}}
+
+/* curtain wipe: green screen rises from the bottom, next page continues from it */
+.curtain{display:grid;place-items:center}
+.curtain span{font-family:var(--serif);font-size:56px;font-weight:600;color:var(--cream);opacity:0;transition:opacity .3s .15s}
+.curtain.go span{opacity:1}
+.loader.cur{background:var(--deep);color:var(--cream);display:grid}
+.loader.cur::after{background:linear-gradient(90deg,transparent,var(--gold),transparent);background-size:200% 100%}
+.loader.cur.off{opacity:1;visibility:visible;transform:translateY(-101%);transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.loader.cur.off{pointer-events:none}
