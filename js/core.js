@@ -227,7 +227,7 @@ async function layout(){
   Z.openCart=open;
   let ly=0;addEventListener('scroll',()=>{const y=scrollY;h.classList.toggle('scrolled',y>40);h.classList.toggle('hide',y>ly&&y>500&&!$('#drawer').classList.contains('on'));ly=y},{passive:true});
   document.addEventListener('cart',()=>{count();if($('#drawer').classList.contains('on'))drawer()});count();
-  addEventListener('load',()=>setTimeout(()=>$('#loader').classList.add('off'),350));setTimeout(()=>$('#loader')&&$('#loader').classList.add('off'),2500);
+  {const hide=()=>{const l=$('#loader');if(l)l.classList.add('off');document.documentElement.classList.add('ready')};const f=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,700))]):Promise.resolve();f.then(()=>setTimeout(hide,120));setTimeout(hide,1400);addEventListener('pageshow',e=>{if(e.persisted){document.body.classList.remove('leaving');hide()}})}
 }
 function count(){const n=$('#cartN');if(n)n.textContent=Cart.count();const w=$('#wlN');if(w)w.textContent=Wish.ids.length||''}
 document.addEventListener('wish',()=>{count();$$('[data-wish]').forEach(b=>b.classList.toggle('on',Wish.has(b.dataset.wish)))});

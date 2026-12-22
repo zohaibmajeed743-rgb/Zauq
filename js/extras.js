@@ -142,3 +142,22 @@ Z.page.cart=async function(){
   await draw();document.addEventListener('cart',draw);
 };
 })();
+
+/* smooth page-to-page transitions + image fade-in (mobile feel) */
+(function(){
+  const d=document;
+  d.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')},true);
+  const mark=n=>{if(n.nodeType===1){(n.tagName==='IMG'?[n]:[...n.querySelectorAll('img')]).forEach(i=>{if(i.complete&&i.naturalWidth)i.classList.add('ld')})}};
+  new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(mark))).observe(d.documentElement,{childList:true,subtree:true});
+  setTimeout(()=>d.querySelectorAll('img').forEach(i=>i.classList.add('ld')),4000);
+  d.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
+    const u=new URL(a.href,location.href);
+    if(u.origin!==location.origin||(u.pathname===location.pathname&&u.search===location.search)||/^(mailto|tel|javascript)/.test(a.getAttribute('href')))return;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    e.preventDefault();d.body.classList.add('leaving');
+    setTimeout(()=>{location.href=u.href},200);
+  });
+})();
