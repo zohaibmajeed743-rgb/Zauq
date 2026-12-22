@@ -164,8 +164,8 @@ const Store={couponCalc,
     if(!o)throw new Error('No order found with that ID and phone number.');return o},
   /* admin auth */
   async login(email,pw){
-    if(LIVE){const r=await fetch(CFG.SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
-      const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||'Login failed');ls.set('zq_auth',{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000,email});return true}
+    if(LIVE){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+      const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Login failed');ls.set('zq_auth',{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000,email});return true}
     if(pw==='zauq-admin'){sessionStorage.setItem('zq_demo_admin','1');return true}throw new Error('Wrong password');
   },
   logout(){ls.del('zq_auth');sessionStorage.removeItem('zq_demo_admin')},

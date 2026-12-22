@@ -17,7 +17,25 @@ function ask(status, msg) {
   });
 }
 
-export default function middleware(request) {
+function ipOf(request) {
+  return String(request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown').split(',')[0].trim();
+}
+// Blocked visitors cannot even open the admin pages or the login API.
+async function isBlocked(request) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_KEY;
+  if (!url || !key) return false;
+  try {
+    const r = await fetch(url + '/rest/v1/login_blocks?ip=eq.' + encodeURIComponent(ipOf(request)) + '&blocked_until=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=ip', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return Array.isArray(j) && j.length > 0;
+  } catch (e) { return false; }
+}
+
+export default async function middleware(request) {
+  const path = new URL(request.url).pathname;
+  if ((path.startsWith('/admin') || path === '/api/login' || path === '/api/status') && (await isBlocked(request)))
+    return new Response('Access blocked.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
   if (process.env.SITE_LOCK === 'off') return next();
   const pass = process.env.SITE_PASSWORD;
   if (!pass) return ask(401, 'Zauq is not open yet.');

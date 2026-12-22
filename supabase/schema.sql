@@ -51,3 +51,9 @@ drop policy if exists "admin delete images" on storage.objects;
 create policy "admin upload images" on storage.objects for insert to authenticated with check (bucket_id = 'products' and is_admin());
 create policy "admin edit images"   on storage.objects for update to authenticated using (bucket_id = 'products' and is_admin());
 create policy "admin delete images" on storage.objects for delete to authenticated using (bucket_id = 'products' and is_admin());
+
+-- Admin login protection: remembers wrong attempts per IP (used by /api/login and the middleware)
+create table if not exists login_blocks (ip text primary key, fails int not null default 0, blocked_until timestamptz, updated_at timestamptz default now());
+alter table login_blocks enable row level security;
+revoke all on login_blocks from anon, authenticated;
+grant all on login_blocks to service_role;
