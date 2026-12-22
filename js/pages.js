@@ -105,6 +105,8 @@ page.product=async function(){
   (p.options||[]).forEach(o=>opt[o.name]=o.values[0]);
   const off=p.oldPrice>p.price?Math.round(100-p.price/p.oldPrice*100):0,out=(p.stock|0)<1;let qty=1;
   document.title=p.name+' — '+S.storeName;
+  Z.seo({title:p.name+' | '+S.storeName,desc:p.desc||(p.name+' — available at '+S.storeName+'. Cash on Delivery across Pakistan.'),image:p.images&&p.images[0],type:'product',query:'?id='+encodeURIComponent(p.id),
+    ld:{'@context':'https://schema.org','@type':'Product',name:p.name,description:String(p.desc||p.name).slice(0,300),image:(p.images||[]).filter(x=>/^https?:/.test(x)),brand:{'@type':'Brand',name:S.storeName},offers:{'@type':'Offer',url:location.origin+location.pathname+'?id='+encodeURIComponent(p.id),priceCurrency:'PKR',price:String(Math.round(p.price)),availability:out?'https://schema.org/OutOfStock':'https://schema.org/InStock',itemCondition:'https://schema.org/NewCondition'}}});
   $('#pd').innerHTML=`<div class="gal"><div class="thumbs">${p.images.map((s,i)=>`<button class="${i?'':'on'}" data-i="${i}"><img src="${esc(s)}" alt=""></button>`).join('')}</div><div class="main-im" data-reveal><img id="mainImg" src="${esc(p.images[0])}" alt="${esc(p.name)}"></div></div>
   <div class="pd-info"><a class="eyebrow" href="shop.html?cat=${esc(p.category)}">${esc(p.catName)}</a><h1 data-reveal>${esc(p.name)}</h1>
   <div class="price">${money(p.price)}${off?`<s>${money(p.oldPrice)}</s><em>SAVE ${off}%</em>`:''}</div>

@@ -26,7 +26,7 @@ async function global(){
   const btn=document.createElement('button');btn.className='wl-btn';btn.setAttribute('aria-label','Search');btn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
   const wl=$('.wl-btn');if(wl)wl.parentNode.insertBefore(btn,wl);
   const hn=$('.nav');if(hn)hn.insertAdjacentHTML('beforebegin','<button class="hs-pill" id="hsp" aria-label="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search products…<kbd>/</kbd></button>');
-  document.body.insertAdjacentHTML('beforeend','<div class="srch" id="srch"><div class="srch-in"><button class="srch-x" aria-label="Close">✕</button><input id="sq" placeholder="Search watches, perfumes, cases…" autocomplete="off"><div id="sr"></div></div></div>');
+  document.body.insertAdjacentHTML('beforeend','<div class="srch" id="srch"><div class="srch-in"><button class="srch-x" aria-label="Close">✕</button><input id="sq" placeholder="Search watches…" autocomplete="off"><div id="sr"></div></div></div>');
   const so=$('#srch'),sq=$('#sq'),all=await Store.products();
   const open=()=>{so.classList.add('on');setTimeout(()=>sq.focus(),50)},close=()=>so.classList.remove('on');
   btn.onclick=open;if($('#hsp'))$('#hsp').onclick=open;$('#bnS').onclick=open;$('.srch-x').onclick=close;so.onclick=e=>{if(e.target===so)close()};

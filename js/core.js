@@ -270,6 +270,17 @@ const card=p=>{const off=p.oldPrice>p.price?Math.round(100-p.price/p.oldPrice*10
   return`<a class="card" href="product.html?id=${esc(p.id)}" data-reveal><div class="im">${out?'<span class="tag">Sold out</span>':((Date.now()-(p.createdAt||0)<12096e5)?'<span class="tag">New</span>':'')}${!out&&off?`<span class="tag sale">−${off}%</span>`:''}${p.drop?`<span class="tag drop">${esc(p.drop)}</span>`:''}<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">${p.images[1]?`<img src="${esc(p.images[1])}" alt="" loading="lazy">`:''}<button class="heart ${Wish.has(p.id)?'on':''}" data-wish="${esc(p.id)}" aria-label="Save">♥</button><span class="qv" data-qv="${esc(p.id)}">Quick view</span></div><div class="meta"><div><div class="c">${esc(p.catName||'')}</div><div class="t">${esc(p.name)}</div>${rate(p)}</div><div class="p">${money(p.price)}${off?`<s>${money(p.oldPrice)}</s>`:''}</div></div>${low?`<div class="low">Only ${p.stock|0} left</div>`:''}<button class="addb" ${out?'disabled':`data-add="${esc(p.id)}"`}>${out?'Sold out':(opts?'Select options':'Add to cart')}</button></a>`};
 
 const Z=window.Z={rate,Wish,track,CFG,LIVE,$,$$,money,esc,uid,ls,art,Store,Cart,FX,toast,card,layout,MAJOR,DEF_SETTINGS,page:{}};
+Z.seo=function(o){
+  const h=document.head,set=(sel,attr,val,mk)=>{let e=h.querySelector(sel);if(!e){e=document.createElement(mk.t);Object.entries(mk.a).forEach(x=>e.setAttribute(x[0],x[1]));h.appendChild(e)}e.setAttribute(attr,val)};
+  const url=location.origin+location.pathname+(o.query||'');
+  set('link[rel=canonical]','href',url,{t:'link',a:{rel:'canonical'}});
+  if(o.title){document.title=o.title;set('meta[property="og:title"]','content',o.title,{t:'meta',a:{property:'og:title'}})}
+  if(o.desc){const d=String(o.desc).replace(/\s+/g,' ').trim().slice(0,160);set('meta[name=description]','content',d,{t:'meta',a:{name:'description'}});set('meta[property="og:description"]','content',d,{t:'meta',a:{property:'og:description'}})}
+  if(o.image&&/^https?:/.test(o.image))set('meta[property="og:image"]','content',o.image,{t:'meta',a:{property:'og:image'}});
+  set('meta[property="og:url"]','content',url,{t:'meta',a:{property:'og:url'}});
+  if(o.type)set('meta[property="og:type"]','content',o.type,{t:'meta',a:{property:'og:type'}});
+  if(o.ld){let e=h.querySelector('script[data-ld]');if(!e){e=document.createElement('script');e.type='application/ld+json';e.dataset.ld='1';h.appendChild(e)}e.textContent=JSON.stringify(o.ld)}
+};
 Z.boot=async function(){
   document.documentElement.classList.remove('no-js');
   Store.settings();Store.categories();Store.products();
