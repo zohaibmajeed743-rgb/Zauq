@@ -576,3 +576,24 @@ body.leaving::after{content:"";position:fixed;left:0;top:0;height:3px;width:100%
 html:not(.pg-ready) body:not([data-page=product]) main,html:not(.pg-ready) body:not([data-page=product]) .foot{opacity:0}
 main,.foot{transition:opacity .4s ease}
 body main,body .foot{animation:none!important}
+
+/* coming soon page */
+.soon .nav,.soon .menu-btn,.soon .wl-btn,.soon .cart-btn,.soon .bnav,.soon .announce{display:none!important}
+.soon,.soon main{background:var(--deep)}
+.soon-sec{min-height:100svh;display:grid;place-items:center;text-align:center;padding:130px 22px 90px;background:radial-gradient(110% 70% at 50% 0,#1E4A34 0,var(--deep) 70%);color:var(--cream)}
+.soon-in{max-width:640px}
+.soon-sec .eyebrow{color:var(--gold)}
+.soon-in h1{font-size:clamp(60px,15vw,150px);line-height:.95;margin:14px 0 22px;color:var(--cream)}
+.soon-in h1 em{color:var(--gold)}
+.soon-p{font-size:17px;line-height:1.7;color:rgba(243,237,220,.85);margin:0 auto 28px;max-width:520px}
+.soon-p b{color:var(--gold)}
+.soon-cd{display:flex;gap:12px;justify-content:center;margin:0 0 30px}
+.soon-cd div{min-width:68px;padding:14px 8px;border-radius:16px;background:rgba(243,237,220,.1);border:1px solid rgba(243,237,220,.18);color:var(--cream)}
+.soon-cd b{display:block;font:600 30px/1 'Cormorant Garamond',serif}.soon-cd span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.soon-note{display:inline-block;margin:0 0 30px;padding:9px 18px;border:1px solid rgba(216,195,138,.6);border-radius:999px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.soon-b{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.soon-b .btn{background:var(--cream);color:var(--deep)}
+.soon-b .btn.ghost{background:transparent;color:var(--cream);border:1px solid rgba(243,237,220,.5)}
+.soon-s{display:block;margin-top:18px;opacity:.65}
+.soon .foot{background:var(--deep)}
+@media(max-width:560px){.soon-b .btn{width:100%}.soon-cd div{min-width:62px}}

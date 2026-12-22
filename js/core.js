@@ -281,12 +281,24 @@ Z.seo=function(o){
   if(o.type)set('meta[property="og:type"]','content',o.type,{t:'meta',a:{property:'og:type'}});
   if(o.ld){let e=h.querySelector('script[data-ld]');if(!e){e=document.createElement('script');e.type='application/ld+json';e.dataset.ld='1';h.appendChild(e)}e.textContent=JSON.stringify(o.ld)}
 };
+Z.soon=function(S){
+  const ig=(S.instagram||'zauq_.official').replace('@',''),ch=S.channelUrl||(S.whatsapp?'https://wa.me/'+S.whatsapp:''),pct=S.channelPct||10,d=S.drop||{},end=d.endsAt?new Date(d.endsAt).getTime():0;
+  document.body.classList.add('soon');
+  const m=$('main');if(!m)return;
+  m.innerHTML=`<section class="soon-sec"><div class="soon-in"><div class="eyebrow">${esc(d.name||'Drop 001')}</div><h1 class="serif">Coming <em>soon.</em></h1>
+  <p class="soon-p">Early access for our community. Follow us on Instagram and join our WhatsApp channel to get <b>${pct}% off</b> your first order and to hear the launch date before anyone else.</p>
+  ${end>Date.now()?'<div class="soon-cd" id="soonCd"></div>':'<div class="soon-note">Launch date announced soon</div>'}
+  <div class="soon-b">${ch?`<a class="btn" target="_blank" rel="noopener" href="${esc(ch)}">Join WhatsApp channel</a>`:''}<a class="btn ghost" target="_blank" rel="noopener" href="https://instagram.com/${esc(ig)}">Follow @${esc(ig)}</a></div>
+  <small class="soon-s">${pct}% member discount. The code is shared in the channel.</small></div></section>`;
+  if(end>Date.now()){const el=$('#soonCd'),t=()=>{let x=Math.max(0,end-Date.now()),dd=Math.floor(x/864e5),h=Math.floor(x%864e5/36e5),mi=Math.floor(x%36e5/6e4),sc=Math.floor(x%6e4/1e3);el.innerHTML=[[dd,'Days'],[h,'Hours'],[mi,'Min'],[sc,'Sec']].map(a=>`<div><b>${String(a[0]).padStart(2,'0')}</b><span>${a[1]}</span></div>`).join('')};t();setInterval(t,1000)}
+};
 Z.boot=async function(){
   document.documentElement.classList.remove('no-js');
   Store.settings();Store.categories();Store.products();
   setTimeout(()=>document.documentElement.classList.add('pg-ready'),1800);
   try{await layout()}catch(e){console.error(e)}
   FX.init();
+  try{const S=await Store.settings();if(S.comingSoon!==false&&!['policy'].includes(document.body.dataset.page)){Z.soon(S);FX.refresh();document.documentElement.classList.add('pg-ready');Z.hideLoader&&Z.hideLoader();return}}catch(e){}
   const fn=Z.page[document.body.dataset.page];if(fn)try{await fn()}catch(e){console.error(e);const m=$('main');if(m)m.insertAdjacentHTML('afterbegin','<div class="empty"><h3>Something went wrong</h3><p>'+esc(e.message)+'</p></div>')}
   FX.refresh();
   document.documentElement.classList.add('pg-ready');Z.hideLoader&&Z.hideLoader();
