@@ -553,3 +553,21 @@ body.leaving::after{content:"";position:fixed;left:0;top:0;height:3px;width:100%
 @media(hover:none){.card:active{transform:scale(.985);transition:transform .15s}a.btn:active,.btn:active{transform:scale(.97)}}
 @media(prefers-reduced-motion:reduce){body main,body .foot{animation:none}.sk,.card .im{animation:none}}
 .card .im:has(img.ld){animation:none;background:var(--cream2)}
+
+/* ---- shared-element + app-like motion ---- */
+@view-transition{navigation:auto}
+.hdr{view-transition-name:hdr}.bnav{view-transition-name:bnav}.main-im{view-transition-name:pimg}
+::view-transition-group(pimg){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(pimg),::view-transition-new(pimg){height:100%;object-fit:cover}
+::view-transition-old(root){animation:vtout .22s ease both}
+::view-transition-new(root){animation:vtin .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtout{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vtin{from{opacity:0;transform:translateY(18px)}}
+.loader.nt{display:none}
+.vt body main,.vt body .foot{animation:none}
+.flydot{position:fixed;z-index:600;width:22px;height:22px;border-radius:50%;background:var(--green);box-shadow:0 6px 18px rgba(30,74,52,.45);pointer-events:none}
+.bump{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.btn.added{background:var(--sage,#A9BDA3);color:var(--deep);animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+[data-reveal]{will-change:opacity,transform}
+.grid .card:nth-child(2n){transition-delay:.06s}

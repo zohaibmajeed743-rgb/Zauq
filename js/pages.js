@@ -118,7 +118,7 @@ page.product=async function(){
   $('#mainImg').style.transition='opacity .25s,transform .6s';
   $$('.chips').forEach(c=>c.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('.chip',c).forEach(x=>x.classList.remove('on'));b.classList.add('on');opt[c.dataset.o]=b.dataset.v});
   $('#qm').onclick=()=>$('#qv').textContent=qty=Math.max(1,qty-1);$('#qp').onclick=()=>$('#qv').textContent=qty=Math.min(p.stock||1,qty+1);
-  $('#add').onclick=()=>{Cart.add(p.id,qty,opt);toast('Added to cart');Z.openCart()};
+  $('#add').onclick=e=>{const b=e.currentTarget;Cart.add(p.id,qty,opt);Z.flyToCart&&Z.flyToCart(b);const t=b.textContent;b.classList.add('added');b.textContent='Added \u2713';setTimeout(()=>{b.classList.remove('added');b.textContent=t},1500);setTimeout(()=>Z.openCart(),700)};
   $('#now').onclick=()=>{Cart.add(p.id,qty,opt);location.href='checkout.html'};
   const rel=(await withCat((await Store.products()).filter(x=>x.category===p.category&&x.id!==p.id))).slice(0,4);
   $('#related').innerHTML=rel.length?rel.map(card).join(''):'';$('#relWrap').hidden=!rel.length;
