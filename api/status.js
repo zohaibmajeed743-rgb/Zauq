@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
     if (!r || !r[0]) return res.status(404).json({ error: 'Order not found' });
     const o = { id: r[0].id, ...r[0].data }, S = await settings(), m = MSG[o.status] || MSG.pending;
     const track = o.tracking ? `<p><b>TCS tracking number:</b> ${esc(o.tracking)}<br><a href="https://www.tcsexpress.com/">Track on tcsexpress.com</a></p>` : '';
-    await mail(o.customer.email, `${m[0]} — ${o.id}`, wrap(S, m[0], `<p>Order <b>${o.id}</b></p><p>${m[1]}</p>${track}${itemsHtml(o)}`));
+    await mail(o.customer.email, `${m[0]} - ${o.id}`, wrap(S, m[0], `<p>Order <b>${o.id}</b></p><p>${m[1]}</p>${track}${itemsHtml(o)}`));
     res.status(200).json({ ok: true });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
