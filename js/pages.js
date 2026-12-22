@@ -171,7 +171,8 @@ page.success=async function(){
   $('#okNext').innerHTML=l.method==='online'?'We will verify your payment (usually within a few hours) and email you once your order is confirmed and dispatched.':'We will confirm your order by phone or email, then dispatch it through TCS. Please keep the amount ready for the courier.';
   $('#okTrack').href='track.html?id='+encodeURIComponent(l.id);if(l.order)Z.track('Purchase',{value:l.order.total,currency:'PKR'});
   if(S.referralCode&&S.whatsapp){const t='I just ordered from Zauq. Use code '+S.referralCode+' for a discount on your order: '+location.origin;$('#okNext').closest('.box').insertAdjacentHTML('afterend',`<div class="refbox"><b>Share with a friend</b><span>Give them code <b>${esc(S.referralCode)}</b> for a discount.</span><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">Share on WhatsApp</a></div>`)}
-  if(S.whatsapp)$('#okWa').href='https://wa.me/'+S.whatsapp+'?text='+encodeURIComponent('Hi, my order ID is '+l.id);
+  if(S.whatsapp){const o=l.order,t='Hi Zauq, I placed order '+l.id+(o?' (Rs. '+Math.round(o.total).toLocaleString('en-PK')+', '+(l.method==='online'?'online payment':'Cash on Delivery')+')':'')+'. Please confirm my order.';const w=$('#okWa');w.href='https://wa.me/'+S.whatsapp+'?text='+encodeURIComponent(t);w.textContent='Confirm on WhatsApp';w.className='btn';$('#okTrack').className='btn ghost'}
+  $('#okNext').insertAdjacentHTML('beforeend',' <br><br><b>Tap &ldquo;Confirm on WhatsApp&rdquo; below</b> so we can reach you on WhatsApp as well. Your order is already saved either way.');
 };
 
 /* product extras: reviews, wishlist, zoom, recently viewed */
