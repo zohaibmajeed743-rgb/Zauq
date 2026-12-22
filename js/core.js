@@ -1,8 +1,10 @@
 if('CSSViewTransitionRule' in window)document.documentElement.classList.add('vt');
+(function(){const h=document.head,l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300..800&display=swap';h.appendChild(l)})();
 /* Zauq core: config, data layer (demo localStorage <-> Supabase), cart, layout, effects */
 (function(){
 'use strict';
 const CFG=window.ZAUQ_CONFIG||{};
+if(CFG.SUPABASE_URL){const l=document.createElement('link');l.rel='preconnect';l.href=CFG.SUPABASE_URL;l.crossOrigin='';document.head.appendChild(l)}
 const LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY);
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>'Rs. '+Math.round(Number(n)||0).toLocaleString('en-PK');
@@ -107,7 +109,7 @@ async function token(){
 const mem={};
 const cacheOK=name=>LIVE&&name!=='orders'&&!ls.get('zq_auth');
 async function pull(name){const r=await sb(name+'?select=id,data,created_at&order=created_at.asc',{auth:name==='orders'});return(r||[]).map(x=>Object.assign({id:x.id},x.data,{_created:x.created_at}))}
-async function table(name){
+async function tableRaw(name){
   if(mem[name])return mem[name];
   let rows;
   if(cacheOK(name)){const c=ls.get('zq_c_'+name),age=c?Date.now()-c.t:1e12;
@@ -118,6 +120,8 @@ async function table(name){
   else rows=ls.get('zq_'+name,[]);
   return(mem[name]=rows);
 }
+const pend={};
+function table(name){if(mem[name])return Promise.resolve(mem[name]);return pend[name]||(pend[name]=tableRaw(name).finally(()=>{delete pend[name]}))}
 async function put(name,obj){
   const{_created,...rest}=obj;delete mem[name];ls.del('zq_c_'+name);
   if(LIVE){await sb(name+'?on_conflict=id',{method:'POST',auth:true,body:{id:rest.id,data:Object.fromEntries(Object.entries(rest).filter(e=>e[0]!=='id'))}});return}
@@ -140,8 +144,8 @@ const Store={couponCalc,
   async products(all){const p=await table('products');const r=all?p:p.filter(x=>!x.hidden);return r.slice().sort((a,b)=>(b.featured-a.featured)||((b.createdAt||0)-(a.createdAt||0)))},
   async product(id){return(await table('products')).find(x=>x.id===id)},
   async categories(){return table('categories')},
-  async settings(){
-    if(mem.settings)return mem.settings;let s;
+  async settings(){if(mem.settings)return mem.settings;return Store._sp||(Store._sp=Store._settings().finally(()=>{Store._sp=null}))},
+  async _settings(){let s;
     if(LIVE){const c=cacheOK('settings')?ls.get('zq_c_settings'):null,age=c?Date.now()-c.t:1e12,get=async()=>{const r=await sb('settings?id=eq.main&select=data');const d=r&&r[0]&&r[0].data;if(d)ls.set('zq_c_settings',{t:Date.now(),d});return d};
       if(c&&age<9e4)s=c.d;else if(c&&age<36e5){s=c.d;get().catch(()=>{})}else{try{s=await get()}catch(e){}}}else s=ls.get('zq_settings');
     s=s||{};return(mem.settings=Object.assign({},DEF_SETTINGS,s,{payment:Object.assign({},DEF_SETTINGS.payment,s.payment),shipping:Object.assign({},DEF_SETTINGS.shipping,s.shipping),policies:Object.assign({},DEF_SETTINGS.policies,s.policies)}));
@@ -235,7 +239,7 @@ async function layout(){
   Z.openCart=open;
   let ly=0;addEventListener('scroll',()=>{const y=scrollY;h.classList.toggle('scrolled',y>40);h.classList.toggle('hide',y>ly&&y>500&&!$('#drawer').classList.contains('on'));ly=y},{passive:true});
   document.addEventListener('cart',()=>{count();if($('#drawer').classList.contains('on'))drawer()});count();
-  {const hide=()=>{try{sessionStorage.setItem('zq_seen','1')}catch(e){}const l=$('#loader');if(l)l.classList.add('off');document.documentElement.classList.add('ready')};const f=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,700))]):Promise.resolve();f.then(()=>setTimeout(hide,120));setTimeout(hide,1400);addEventListener('pageshow',e=>{if(e.persisted){document.body.classList.remove('leaving');hide()}})}
+  {const hide=()=>{try{sessionStorage.setItem('zq_seen','1')}catch(e){}const l=$('#loader');if(l)l.classList.add('off')};Z.hideLoader=()=>setTimeout(hide,120);setTimeout(()=>{hide();document.documentElement.classList.add('pg-ready')},3000);addEventListener('pageshow',e=>{if(e.persisted){document.body.classList.remove('leaving');hide()}})}
 }
 function count(){const n=$('#cartN');if(n)n.textContent=Cart.count();const w=$('#wlN');if(w)w.textContent=Wish.ids.length||''}
 document.addEventListener('wish',()=>{count();$$('[data-wish]').forEach(b=>b.classList.toggle('on',Wish.has(b.dataset.wish)))});
@@ -268,10 +272,13 @@ const card=p=>{const off=p.oldPrice>p.price?Math.round(100-p.price/p.oldPrice*10
 const Z=window.Z={rate,Wish,track,CFG,LIVE,$,$$,money,esc,uid,ls,art,Store,Cart,FX,toast,card,layout,MAJOR,DEF_SETTINGS,page:{}};
 Z.boot=async function(){
   document.documentElement.classList.remove('no-js');
+  Store.settings();Store.categories();Store.products();
+  setTimeout(()=>document.documentElement.classList.add('pg-ready'),1800);
   try{await layout()}catch(e){console.error(e)}
   FX.init();
   const fn=Z.page[document.body.dataset.page];if(fn)try{await fn()}catch(e){console.error(e);const m=$('main');if(m)m.insertAdjacentHTML('afterbegin','<div class="empty"><h3>Something went wrong</h3><p>'+esc(e.message)+'</p></div>')}
   FX.refresh();
+  document.documentElement.classList.add('pg-ready');Z.hideLoader&&Z.hideLoader();
 };
 /* quick add (cards) */
 document.addEventListener('click',async e=>{const w=e.target.closest('[data-wish]');if(w){e.preventDefault();e.stopPropagation();const on=Wish.toggle(w.dataset.wish);toast(on?'Saved to your wishlist':'Removed from wishlist');return}const q=e.target.closest('[data-add]');if(!q)return;e.preventDefault();e.stopPropagation();
