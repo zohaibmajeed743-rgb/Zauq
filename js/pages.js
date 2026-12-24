@@ -13,7 +13,7 @@ page.home=async function(){
   const[cats,all,S]=await Promise.all([Store.categories(),Store.products(),Store.settings()]);
   const prods=await withCat(all),tops=cats.filter(c=>!c.parent);
   $('#heroSub').textContent=S.tagline;
-  $('#xwin').innerHTML=WATCH;$('#cfgWatch').innerHTML=WATCH;
+  $('#xwin').innerHTML=WATCH;
   /* categories */
   $('#catGrid').innerHTML=tops.map((c,i)=>`<a class="cat-card" href="shop.html?cat=${esc(c.id)}" data-reveal style="--d:${i*90}ms"><img src="${esc(c.image)}" alt="" loading="lazy"><div class="cat-info"><span class="cat-n">0${i+1}</span><h3>${esc(c.name)}</h3><p>${esc(c.tagline)}</p><span class="cat-go">Explore <i>→</i></span></div></a>`).join('');
   const words=tops.map(c=>`<span>${esc(c.name)}</span>`).join('');
