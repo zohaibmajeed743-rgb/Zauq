@@ -93,5 +93,18 @@
       "source": "/robots.txt",
       "destination": "/api/robots"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "zauq-tau.vercel.app"
+        }
+      ],
+      "destination": "https://zauqpk.com/:path",
+      "permanent": true
+    }
   ]
 }
