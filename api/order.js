@@ -13,7 +13,6 @@ module.exports = async (req, res) => {
     if (cust.name.length < 3 || !/^(\+92|0092|92|0)?3\d{9}$/.test(cust.phone) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cust.email) || cust.address.length < 10 || !cust.city)
       return res.status(400).json({ error: 'Please check your details and try again.' });
     const S = await settings();
-    if (S.comingSoon === true) return res.status(403).json({ error: 'Orders open soon. Please follow our Instagram and WhatsApp channel for the launch date.' });
     const method = pay.method === 'online' ? 'online' : 'cod';
     if ((method === 'cod' && !S.payment.cod) || (method === 'online' && !S.payment.online)) return res.status(400).json({ error: 'That payment method is not available.' });
     const txnId = clean(pay.txnId, 60);

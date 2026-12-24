@@ -298,7 +298,6 @@ Z.boot=async function(){
   setTimeout(()=>document.documentElement.classList.add('pg-ready'),1800);
   try{await layout()}catch(e){console.error(e)}
   FX.init();
-  try{const S=await Store.settings();if(S.comingSoon===true&&!['policy'].includes(document.body.dataset.page)){Z.soon(S);FX.refresh();document.documentElement.classList.add('pg-ready');Z.hideLoader&&Z.hideLoader();return}}catch(e){}
   const fn=Z.page[document.body.dataset.page];if(fn)try{await fn()}catch(e){console.error(e);const m=$('main');if(m)m.insertAdjacentHTML('afterbegin','<div class="empty"><h3>Something went wrong</h3><p>'+esc(e.message)+'</p></div>')}
   FX.refresh();
   document.documentElement.classList.add('pg-ready');Z.hideLoader&&Z.hideLoader();
