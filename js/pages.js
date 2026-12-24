@@ -23,18 +23,6 @@ page.home=async function(){
   const st=[[prods.length,'Pieces'],[tops.length,'Collections'],[2,'Ways to pay'],['TCS','Nationwide delivery']];
   $('#stats').innerHTML=st.map(s=>`<div class="stat" data-reveal><b ${typeof s[0]==='number'?`data-count="${s[0]}"`:''}>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
   $('#ctaBtn').href=tops[0]?'shop.html?cat='+tops[0].id:'shop.html';
-  /* configurator */
-  const wc=tops.find(c=>/watch/i.test(c.name))||tops[0],wp=prods.filter(p=>wc&&ids(cats,wc.id).includes(p.category));
-  $('#cfgPrice').textContent=wp.length?money(Math.min(...wp.map(p=>p.price))):'';
-  $('#cfgBtn').href='shop.html'+(wc?'?cat='+wc.id:'');
-  const apply=(g,o,els)=>{els.forEach(w=>{const st=w.style;
-    if(g==='dial'){st.setProperty('--d1',o[1]);st.setProperty('--d2',o[2]);st.setProperty('--hand',o[3])}
-    if(g==='strap'){st.setProperty('--s1',o[1]);st.setProperty('--s2',o[2])}
-    if(g==='case'){st.setProperty('--m1',o[1]);st.setProperty('--m2',o[2])}})};
-  $$('.sw').forEach(box=>{const g=box.dataset.g;
-    box.innerHTML=OPTS[g].map((o,i)=>`<button class="${i?'':'on'}" data-i="${i}"><i style="background:${o[1]}"></i>${o[0]}</button>`).join('');
-    box.onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('button',box).forEach(x=>x.classList.remove('on'));b.classList.add('on');apply(g,OPTS[g][b.dataset.i],[$('#cfgWatch')]);
-      if(window.gsap)gsap.fromTo('#cfgWatch',{rotate:-3,scale:.97},{rotate:0,scale:1,duration:.7,ease:'elastic.out(1,.5)'})}});
   Z.FX.refresh();
   if(!window.gsap||!window.ScrollTrigger||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   /* exploded watch: scroll-scrubbed */
