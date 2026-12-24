@@ -618,3 +618,27 @@ body main,body .foot{animation:none!important}
 .fx .card.act .t{color:var(--green)}
 .hs{overflow:hidden}.hs-track{padding-top:40px}
 @media(prefers-reduced-motion:reduce){.fx .card .im,.fx .card .meta{transition:none}}
+
+/* statement / look closer / faq */
+.stmt{background:var(--green);color:var(--cream);text-align:center;padding-block:clamp(110px,16vw,230px)}
+.stmt .eyebrow{color:var(--gold,#d8c38a)}
+.stmt p{font-size:clamp(48px,9vw,140px);line-height:1;margin:18px 0 0;font-weight:500}
+.stmt p em{color:#d8c38a}
+.lc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,44px);margin-top:40px}
+.lc-i{margin:0;text-align:center;outline:0;transition:opacity .5s,transform .7s var(--ease)}
+.lc-c{aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--cream2);box-shadow:0 30px 60px -30px rgba(14,42,29,.5);transition:transform .8s var(--ease),box-shadow .6s}
+.lc-c img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.lc-i figcaption{margin-top:20px;display:flex;flex-direction:column;gap:4px}
+.lc-i b{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500}
+.lc-i span{font-size:13px;color:var(--muted);letter-spacing:.04em}
+.lc-i:is(:hover,:focus) .lc-c{transform:scale(1.06);box-shadow:0 40px 80px -28px rgba(14,42,29,.65)}
+.lc-i:is(:hover,:focus) img{transform:scale(1.28)}
+.lc-g:has(.lc-i:is(:hover,:focus)) .lc-i:not(:hover):not(:focus){opacity:.38;transform:scale(.95)}
+@media(max-width:800px){.lc-g{grid-template-columns:1fr 1fr;}.lc-i:last-child{grid-column:1/-1;max-width:50%;justify-self:center}.lc-i b{font-size:20px}}
+.faq-l{max-width:860px;margin-top:30px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);padding:0}
+.faq summary{list-style:none;cursor:pointer;padding:24px 4px;font-family:'Cormorant Garamond',serif;font-size:clamp(22px,2.6vw,32px);display:flex;justify-content:space-between;gap:20px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-family:Inter,sans-serif;font-size:26px;color:var(--green);transition:transform .4s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 4px 26px;color:var(--muted);line-height:1.7;max-width:640px}
