@@ -1,6 +1,7 @@
 /* Zauq storefront pages */
 (function(){
 const{$,$$,money,esc,Store,Cart,card,toast,page}=Z;
+const kids=(cs,id)=>cs.filter(c=>c.parent===id),ids=(cs,id)=>[id].concat(kids(cs,id).map(c=>c.id));
 const withCat=async ps=>{const c=await Store.categories(),m=Object.fromEntries(c.map(x=>[x.id,x.name]));return ps.map(p=>Object.assign({},p,{catName:m[p.category]||''}))};
 
 const WATCH='<i class="xl l-strap t"></i><i class="xl l-strap b"></i><i class="xl l-back"></i><i class="xl l-case"></i><i class="xl l-dial"></i><i class="xl l-ticks"></i><div class="xl l-hands"><i class="hh"></i><i class="hm"></i></div><i class="xl l-glass"></i><i class="xl l-crown"></i>';
@@ -10,20 +11,20 @@ const OPTS={
   case:[['Steel','#e7e0c9','#8c8772'],['Gold','#f0d78c','#9a7a32'],['Rose','#f0c4b0','#a06a58']]};
 page.home=async function(){
   const[cats,all,S]=await Promise.all([Store.categories(),Store.products(),Store.settings()]);
-  const prods=await withCat(all);
+  const prods=await withCat(all),tops=cats.filter(c=>!c.parent);
   $('#heroSub').textContent=S.tagline;
   $('#xwin').innerHTML=WATCH;$('#cfgWatch').innerHTML=WATCH;
   /* categories */
-  $('#catGrid').innerHTML=cats.map((c,i)=>`<a class="cat-card" href="shop.html?cat=${esc(c.id)}" data-reveal style="--d:${i*90}ms"><img src="${esc(c.image)}" alt="" loading="lazy"><div class="cat-info"><span class="cat-n">0${i+1}</span><h3>${esc(c.name)}</h3><p>${esc(c.tagline)}</p><span class="cat-go">Explore <i>→</i></span></div></a>`).join('');
-  const words=cats.map(c=>`<span>${esc(c.name)}</span>`).join('');
-  $('#mq').innerHTML=words.repeat(Math.max(2,Math.ceil(8/Math.max(1,cats.length)))*2);
+  $('#catGrid').innerHTML=tops.map((c,i)=>`<a class="cat-card" href="shop.html?cat=${esc(c.id)}" data-reveal style="--d:${i*90}ms"><img src="${esc(c.image)}" alt="" loading="lazy"><div class="cat-info"><span class="cat-n">0${i+1}</span><h3>${esc(c.name)}</h3><p>${esc(c.tagline)}</p><span class="cat-go">Explore <i>→</i></span></div></a>`).join('');
+  const words=tops.map(c=>`<span>${esc(c.name)}</span>`).join('');
+  $('#mq').innerHTML=words.repeat(Math.max(2,Math.ceil(8/Math.max(1,tops.length)))*2);
   const feat=prods.filter(p=>p.featured);const fl=(feat.length>=4?feat:prods).slice(0,10);
   $('#hsTrack').innerHTML=fl.map(card).join('');
-  const st=[[prods.length,'Pieces'],[cats.length,'Collections'],[2,'Ways to pay'],['TCS','Nationwide delivery']];
+  const st=[[prods.length,'Pieces'],[tops.length,'Collections'],[2,'Ways to pay'],['TCS','Nationwide delivery']];
   $('#stats').innerHTML=st.map(s=>`<div class="stat" data-reveal><b ${typeof s[0]==='number'?`data-count="${s[0]}"`:''}>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
-  $('#ctaBtn').href=cats[0]?'shop.html?cat='+cats[0].id:'shop.html';
+  $('#ctaBtn').href=tops[0]?'shop.html?cat='+tops[0].id:'shop.html';
   /* configurator */
-  const wc=cats.find(c=>/watch/i.test(c.name))||cats[0],wp=prods.filter(p=>wc&&p.category===wc.id);
+  const wc=tops.find(c=>/watch/i.test(c.name))||tops[0],wp=prods.filter(p=>wc&&ids(cats,wc.id).includes(p.category));
   $('#cfgPrice').textContent=wp.length?money(Math.min(...wp.map(p=>p.price))):'';
   $('#cfgBtn').href='shop.html'+(wc?'?cat='+wc.id:'');
   const apply=(g,o,els)=>{els.forEach(w=>{const st=w.style;
@@ -66,25 +67,29 @@ page.shop=async function(){
   const[cats,all]=await Promise.all([Store.categories(),Store.products()]);
   const prods=await withCat(all),u=new URLSearchParams(location.search),PER=12;
   const top=Math.max(1000,Math.ceil(Math.max(...prods.map(p=>p.price),1000)/500)*500);
-  let st={cat:u.get('cat')||'',q:(u.get('q')||'').toLowerCase(),sort:'feat',min:+u.get('min')||0,max:u.get('max')?+u.get('max'):0,stock:false,sale:false,n:PER};
+  let st={cat:u.get('cat')||'',all:u.get('all')==='1',q:(u.get('q')||'').toLowerCase(),sort:'feat',min:+u.get('min')||0,max:u.get('max')?+u.get('max'):0,stock:false,sale:false,n:PER};
   $('#pr').max=top;$('#q').value=st.q;
-  const filt=()=>{let l=prods.filter(p=>(!st.cat||p.category===st.cat)&&(!st.q||(p.name+' '+p.desc).toLowerCase().includes(st.q))&&p.price>=st.min&&(!st.max||p.price<=st.max)&&(!st.stock||(p.stock|0)>0)&&(!st.sale||p.oldPrice>p.price));
+  const filt=()=>{let l=prods.filter(p=>(!st.cat||ids(cats,st.cat).includes(p.category))&&(!st.q||(p.name+' '+p.desc).toLowerCase().includes(st.q))&&p.price>=st.min&&(!st.max||p.price<=st.max)&&(!st.stock||(p.stock|0)>0)&&(!st.sale||p.oldPrice>p.price));
     if(st.sort==='lo')l.sort((a,b)=>a.price-b.price);else if(st.sort==='hi')l.sort((a,b)=>b.price-a.price);else if(st.sort==='new')l.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));return l};
   const draw=()=>{
-    const c=cats.find(x=>x.id===st.cat);$('#shopTitle').textContent=c?c.name:'All pieces';$('#shopSub').textContent=c?c.tagline:'Everything we carry, in one place.';document.title=(c?c.name:'Shop')+' — Zauq';
-    $('#cr1').hidden=!c;$('#cr2').textContent=c?c.name:'';
-    $('#fcats').innerHTML=`<button class="fc ${st.cat?'':'on'}" data-c="">All <small>${prods.length}</small></button>`+cats.map(x=>`<button class="fc ${st.cat===x.id?'on':''}" data-c="${esc(x.id)}">${esc(x.name)} <small>${prods.filter(p=>p.category===x.id).length}</small></button>`).join('');
+    const c=cats.find(x=>x.id===st.cat),par=c&&c.parent?cats.find(x=>x.id===c.parent):null,ch=c?kids(cats,c.id):[],pick=!!c&&ch.length>0&&!st.all&&!st.q;
+    $('#shopTitle').textContent=c?c.name:'All pieces';$('#shopSub').textContent=pick?'Choose a style':(c?c.tagline:'Everything we carry, in one place.');document.title=(c?c.name:'Shop')+' — Zauq';
+    $('#cr1').hidden=!c;$('#cr2').textContent=c?(par?par.name+' / ':'')+c.name:'';
+    let sp=$('#subpick');if(!sp){sp=document.createElement('div');sp.id='subpick';sp.className='wrap';$('.shop-l').before(sp)}
+    sp.hidden=!pick;$('.shop-l').style.display=pick?'none':'';
+    if(pick)sp.innerHTML='<div class="cats">'+ch.map((x,i)=>`<a class="cat-card" href="shop.html?cat=${esc(x.id)}" style="${x.image?'':'background:linear-gradient(160deg,#1E4A34,#0E2A1D)'}">${x.image?`<img src="${esc(x.image)}" alt="" loading="lazy">`:''}<div class="cat-info"><span class="cat-n">0${i+1}</span><h3>${esc(x.name)}</h3><p>${prods.filter(p=>p.category===x.id).length} pieces${x.tagline?' · '+esc(x.tagline):''}</p><span class="cat-go">Explore <i>→</i></span></div></a>`).join('')+`</div><p style="text-align:center;margin-top:26px"><a class="btn ghost" href="shop.html?cat=${esc(c.id)}&all=1">View all ${esc(c.name)} (${prods.filter(p=>ids(cats,c.id).includes(p.category)).length})</a></p>`;
+    $('#fcats').innerHTML=`<button class="fc ${st.cat?'':'on'}" data-c="">All <small>${prods.length}</small></button>`+cats.filter(x=>!x.parent).map(x=>`<button class="fc ${st.cat===x.id?'on':''}" data-c="${esc(x.id)}">${esc(x.name)} <small>${prods.filter(p=>ids(cats,x.id).includes(p.category)).length}</small></button>`+kids(cats,x.id).map(k=>`<button class="fc sub ${st.cat===k.id?'on':''}" data-c="${esc(k.id)}">${esc(k.name)} <small>${prods.filter(p=>p.category===k.id).length}</small></button>`).join('')).join('');
     $('#pmin').value=st.min||'';$('#pmax').value=st.max||'';$('#pr').value=st.max||top;$('#prv').textContent='Up to '+money(st.max||top);
     const l=filt(),shown=l.slice(0,st.n);
     $('#shopGrid').innerHTML=shown.length?shown.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><h3>No pieces found</h3><p>Try removing a filter.</p></div>';
     $('#count').innerHTML='<b>'+l.length+'</b> piece'+(l.length===1?'':'s');
     $('#more').hidden=l.length<=st.n;$('#more').textContent='Load more ('+(l.length-st.n)+' left)';
-    const ch=[];if(st.q)ch.push(['q','Search: '+st.q]);if(st.min)ch.push(['min','From '+money(st.min)]);if(st.max)ch.push(['max','Up to '+money(st.max)]);if(st.stock)ch.push(['stock','In stock']);if(st.sale)ch.push(['sale','On sale']);
-    $('#chips').innerHTML=ch.map(x=>`<button class="chp" data-x="${x[0]}">${esc(x[1])} ✕</button>`).join('');
+    const cp=[];if(st.q)cp.push(['q','Search: '+st.q]);if(st.min)cp.push(['min','From '+money(st.min)]);if(st.max)cp.push(['max','Up to '+money(st.max)]);if(st.stock)cp.push(['stock','In stock']);if(st.sale)cp.push(['sale','On sale']);
+    $('#chips').innerHTML=cp.map(x=>`<button class="chp" data-x="${x[0]}">${esc(x[1])} ✕</button>`).join('');
     Z.FX.refresh();
   };
   const reset=()=>{st.n=PER;draw()};
-  $('#fcats').onclick=e=>{const b=e.target.closest('.fc');if(!b)return;st.cat=b.dataset.c;history.replaceState(null,'','shop.html'+(st.cat?'?cat='+st.cat:''));$('#fl').classList.remove('on');$('#fov').classList.remove('on');reset()};
+  $('#fcats').onclick=e=>{const b=e.target.closest('.fc');if(!b)return;st.cat=b.dataset.c;st.all=false;history.replaceState(null,'','shop.html'+(st.cat?'?cat='+st.cat:''));$('#fl').classList.remove('on');$('#fov').classList.remove('on');reset()};
   $('#q').oninput=e=>{st.q=e.target.value.trim().toLowerCase();reset()};
   $('#sort').onchange=e=>{st.sort=e.target.value;reset()};
   $('#pmin').onchange=e=>{st.min=+e.target.value||0;reset()};$('#pmax').onchange=e=>{st.max=+e.target.value||0;reset()};
@@ -92,7 +97,7 @@ page.shop=async function(){
   $('#so').onchange=e=>{st.stock=e.target.checked;reset()};$('#sl').onchange=e=>{st.sale=e.target.checked;reset()};
   $('#more').onclick=()=>{st.n+=PER;draw()};
   $('#chips').onclick=e=>{const b=e.target.closest('.chp');if(!b)return;const k=b.dataset.x;if(k==='q'){st.q='';$('#q').value=''}else if(k==='min')st.min=0;else if(k==='max')st.max=0;else{st[k]=false;$('#'+(k==='stock'?'so':'sl')).checked=false}reset()};
-  $('#fclr').onclick=()=>{st={...st,q:'',min:0,max:0,stock:false,sale:false,cat:'',n:PER};$('#q').value='';$('#so').checked=$('#sl').checked=false;history.replaceState(null,'','shop.html');draw()};
+  $('#fclr').onclick=()=>{st={...st,q:'',min:0,max:0,stock:false,sale:false,cat:'',all:false,n:PER};$('#q').value='';$('#so').checked=$('#sl').checked=false;history.replaceState(null,'','shop.html');draw()};
   const fo=()=>{$('#fl').classList.toggle('on');$('#fov').classList.toggle('on')};$('#fbtn').onclick=fo;$('#fcl').onclick=fo;$('#fov').onclick=fo;
   draw();
   if(window.gsap)gsap.from('.shop-h h1',{yPercent:40,opacity:0,duration:1.1,ease:'expo.out'});
