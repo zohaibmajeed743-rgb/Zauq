@@ -35,6 +35,7 @@ page.home=async function(){
   gsap.from('.xw',{opacity:0,scale:.7,duration:1.6,ease:'expo.out',delay:.5});
   gsap.from('.xtext>*',{opacity:0,y:40,duration:1.1,stagger:.12,delay:.4,ease:'power3.out'});
   const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#xhero',start:'top top',end:'bottom bottom',scrub:.9}});
+  tl.to('#xhero',{'--k':1,duration:.16},.02);
   tl.to('.xtext',{opacity:0,y:-60,duration:.12},.0)
     .to(wi,{rotateX:60,rotateZ:-36,duration:.5,ease:'power2.inOut'},.06)
     .to('#xwin .l-strap.t',{y:-110*sz,duration:.45,ease:'power2.inOut'},.3)
