@@ -14,6 +14,9 @@ page.home=async function(){
   const prods=await withCat(all),tops=cats.filter(c=>!c.parent);
   $('#heroSub').textContent=S.tagline;
   $('#xwin').innerHTML=WATCH;
+  /* real-photo hero: if img/hero-watch.png exists (transparent cutout, watch upright), split THAT photo instead of the drawn watch */
+  await new Promise(r=>{const im=new Image(),t=setTimeout(r,1800);im.onerror=()=>{clearTimeout(t);r()};im.onload=()=>{clearTimeout(t);const w=$('#xwin');w.classList.add('photo');w.style.setProperty('--ph','url(/img/hero-watch.png)');
+    w.insertAdjacentHTML('beforeend','<i class="xl ph ph-t l-strap t"></i><i class="xl ph ph-m l-case"></i><i class="xl ph ph-b l-strap b"></i><i class="xl ph ph-g l-glass"></i>');r()};im.src='img/hero-watch.png'});
   /* categories */
   $('#catGrid').innerHTML=tops.map((c,i)=>`<a class="cat-card" href="shop.html?cat=${esc(c.id)}" data-reveal style="--d:${i*90}ms"><img src="${esc(c.image)}" alt="" loading="lazy"><div class="cat-info"><span class="cat-n">0${i+1}</span><h3>${esc(c.name)}</h3><p>${esc(c.tagline)}</p><span class="cat-go">Explore <i>→</i></span></div></a>`).join('');
   const words=tops.map(c=>`<span>${esc(c.name)}</span>`).join('');

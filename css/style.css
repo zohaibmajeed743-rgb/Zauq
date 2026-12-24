@@ -642,3 +642,10 @@ body main,body .foot{animation:none!important}
 .faq summary::after{content:'+';font-family:Inter,sans-serif;font-size:26px;color:var(--green);transition:transform .4s var(--ease)}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{margin:0 4px 26px;color:var(--muted);line-height:1.7;max-width:640px}
+
+/* photo-based hero split */
+.xw-in.photo>.xl:not(.ph){display:none}
+.xw-in .ph{width:100%;height:100%;left:50%;top:50%;border-radius:0;box-shadow:none;background:var(--ph) center/contain no-repeat;filter:drop-shadow(0 26px 30px rgba(0,0,0,.32))}
+.xw-in .ph::after{display:none}
+.xw-in .ph-t{clip-path:inset(0 0 68% 0)}.xw-in .ph-m{clip-path:inset(32% 0 28% 0)}.xw-in .ph-b{clip-path:inset(74% 0 0 0)}
+.xw-in .ph-g{background:linear-gradient(115deg,rgba(255,255,255,.0) 35%,rgba(255,255,255,.32) 48%,rgba(255,255,255,0) 60%);clip-path:inset(32% 0 28% 0);filter:none;mix-blend-mode:screen}
