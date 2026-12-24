@@ -606,3 +606,15 @@ body main,body .foot{animation:none!important}
 .loader.cur::after{background:linear-gradient(90deg,transparent,var(--gold),transparent);background-size:200% 100%}
 .loader.cur.off{opacity:1;visibility:visible;transform:translateY(-101%);transition:transform .7s cubic-bezier(.7,0,.2,1)}
 .loader.cur.off{pointer-events:none}
+
+/* focus-zoom effect */
+.fx .card .im,.fx .card .meta{transition:transform .7s var(--ease),opacity .5s,filter .5s,box-shadow .6s}
+.fx.has-act .card:not(.act) .im,.fx.has-act .card:not(.act) .meta{opacity:.35;filter:saturate(.55) blur(.6px)}
+.fx.has-act .card:not(.act) .im{transform:scale(.93)}
+.fx .card.act{z-index:4}
+.fx .card.act .im{transform:scale(1.09);box-shadow:0 36px 70px -24px rgba(14,42,29,.55)}
+.fx .card.act .im img:first-child{transform:scale(1.2)}
+.fx .card.act .meta{transform:translateY(14px)}
+.fx .card.act .t{color:var(--green)}
+.hs{overflow:hidden}.hs-track{padding-top:40px}
+@media(prefers-reduced-motion:reduce){.fx .card .im,.fx .card .meta{transition:none}}

@@ -185,3 +185,30 @@ Z.page.cart=async function(){
     an.onfinish=()=>{dot.remove();tgt.classList.remove('bump');void tgt.offsetWidth;tgt.classList.add('bump');const n=d.querySelector('#cartN');if(n){n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}};
   };
 })();
+
+/* focus-zoom: pointer / finger over a watch zooms it, the rest recede */
+(function(){
+  const boxes=()=>['hsTrack','shopGrid'].map(i=>document.getElementById(i)).filter(Boolean);
+  const setAct=(box,card)=>{
+    box.querySelectorAll('.card.act').forEach(c=>c!==card&&c.classList.remove('act'));
+    if(card){card.classList.add('act');box.classList.add('has-act')}else box.classList.remove('has-act');
+  };
+  const init=box=>{
+    if(box.dataset.fx)return;box.dataset.fx='1';box.classList.add('fx');
+    let t;
+    box.addEventListener('mouseover',e=>{if(!matchMedia('(hover:hover)').matches)return;const c=e.target.closest('.card');if(c&&box.contains(c))setAct(box,c)});
+    box.addEventListener('mouseleave',()=>setAct(box,null));
+    const touch=e=>{const p=e.touches[0];if(!p)return;const el=document.elementFromPoint(p.clientX,p.clientY),c=el&&el.closest('.card');if(c&&box.contains(c)){clearTimeout(t);setAct(box,c)}};
+    box.addEventListener('touchstart',touch,{passive:true});
+    box.addEventListener('touchmove',touch,{passive:true});
+    box.addEventListener('touchend',()=>{clearTimeout(t);t=setTimeout(()=>{if(box.id!=='hsTrack')setAct(box,null)},1400)},{passive:true});
+    if(box.id==='hsTrack'){
+      const mid=()=>{if(!matchMedia('(max-width:800px)').matches)return;const r=box.getBoundingClientRect(),cx=r.left+r.width/2;let best=null,bd=1e9;
+        box.querySelectorAll('.card').forEach(c=>{const b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-cx);if(d<bd){bd=d;best=c}});if(best)setAct(box,best)};
+      let raf;box.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(mid)},{passive:true});
+      setTimeout(mid,900);
+    }
+  };
+  const go=()=>boxes().forEach(init);
+  document.addEventListener('DOMContentLoaded',go);window.addEventListener('load',go);setTimeout(go,1200);
+})();
