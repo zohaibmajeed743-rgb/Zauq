@@ -33,6 +33,7 @@ page.home=async function(){
   const zmap=[['l-back',0],['l-case',70],['l-dial',150],['l-ticks',190],['l-hands',260],['l-glass',360],['l-crown',70]];
   gsap.set(L,{z:0});
   gsap.from('.xw',{opacity:0,scale:.7,duration:1.6,ease:'expo.out',delay:.5});
+  if(!wi.classList.contains('photo')){gsap.from('#xwin .l-strap.t',{yPercent:-30,opacity:0,duration:1.5,ease:'expo.out',delay:.7});gsap.from('#xwin .l-strap.b',{yPercent:30,opacity:0,duration:1.5,ease:'expo.out',delay:.7});gsap.from('#xwin .l-case,#xwin .l-dial,#xwin .l-ticks',{scale:.8,opacity:0,duration:1.6,ease:'expo.out',delay:.5,stagger:.08});gsap.from('#xwin .l-hands',{rotate:-120,opacity:0,duration:2,ease:'expo.out',delay:1})}
   if(wi.classList.contains('photo')){gsap.from('#xwin .ph-t',{yPercent:-22,opacity:0,duration:1.5,ease:'expo.out',delay:.7});gsap.from('#xwin .ph-b',{yPercent:22,opacity:0,duration:1.5,ease:'expo.out',delay:.7});gsap.from('#xwin .ph-m',{scale:.86,rotate:-6,opacity:0,duration:1.7,ease:'expo.out',delay:.55})}
   gsap.from('.xtext>*',{opacity:0,y:40,duration:1.1,stagger:.12,delay:.4,ease:'power3.out'});
   const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#xhero',start:'top top',end:'bottom bottom',scrub:.9}});
