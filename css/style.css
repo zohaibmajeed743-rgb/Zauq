@@ -656,3 +656,13 @@ body main,body .foot{animation:none!important}
 .xtext .btn.ghost-l{color:var(--deep);border-color:var(--deep)}
 .xtext .btn.ghost-l:is(:hover,:active){background:var(--deep);color:var(--cream)}
 .scroll-cue{z-index:4}
+
+/* header like the reference: menu left, logo centre, tools right */
+@media(min-width:1000px){
+  .hdr-in{display:grid;grid-template-columns:1fr auto 1fr;gap:20px}
+  .hdr-in>.nav{order:-1;justify-self:start;gap:26px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
+  .hdr-in>.brand{justify-self:center}
+  .hdr-in>div:last-child{justify-self:end}
+  .hs-pill{display:none!important}
+}
+.nav a{white-space:nowrap}
