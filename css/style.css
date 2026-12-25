@@ -683,3 +683,4 @@ body main,body .foot{animation:none!important}
 .xw-in .ph-t{clip-path:inset(0 0 64% 0);filter:none}.xw-in .ph-b{clip-path:inset(68% 0 0 0);filter:none}.xw-in .ph-m{clip-path:inset(34% 0 30% 0)}
 .xw-in .ph-g{clip-path:inset(34% 0 30% 0)}
 .xw-in .ph-g{display:none}
+.xw-in .ph-m{filter:none}.xw-in.photo{filter:drop-shadow(0 28px 34px rgba(14,42,29,.28))}
