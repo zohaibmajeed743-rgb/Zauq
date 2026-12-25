@@ -684,3 +684,12 @@ body main,body .foot{animation:none!important}
 .xw-in .ph-g{clip-path:inset(34% 0 30% 0)}
 .xw-in .ph-g{display:none}
 .xw-in .ph-m{filter:none}.xw-in.photo{filter:drop-shadow(0 28px 34px rgba(14,42,29,.28))}
+
+/* no blue tap box / selection flash; keyboard focus stays visible */
+*,*::before,*::after{-webkit-tap-highlight-color:transparent}
+a,button,summary,.card,.cat-card,[role=button],label,select,input[type=checkbox],input[type=radio]{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none}
+a:focus,button:focus,summary:focus,.card:focus,[tabindex]:focus{outline:none}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:8px}
+a,button,.card,.cat-card,.nav,.bnav,.hdr,.btn,img{-webkit-user-select:none;user-select:none}
+img{-webkit-user-drag:none;user-drag:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
