@@ -693,3 +693,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 a,button,.card,.cat-card,.nav,.bnav,.hdr,.btn,img{-webkit-user-select:none;user-select:none}
 img{-webkit-user-drag:none;user-drag:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
+
+/* comfortable touch targets */
+.menu-btn,.dr-h .x,.dx{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
+.heart{position:absolute}.heart::before{content:'';position:absolute;inset:-9px}
+.foot a{padding:7px 0;margin-bottom:0}
+@media(hover:none){.foot a{padding:9px 0}}
+button.x,button.dx{min-width:44px;min-height:44px}
