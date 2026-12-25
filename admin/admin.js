@@ -54,9 +54,30 @@ function products(){
     $('#ptb').innerHTML=l.map(p=>`<tr><td><img src="${esc(p.images[0]||'')}" alt=""></td><td><b>${esc(p.name)}</b><br><small style="color:var(--muted)">${esc(catName(p.category))}</small></td><td>${money(p.price)}${p.oldPrice>p.price?`<br><small style="color:var(--muted)"><s>${money(p.oldPrice)}</s></small>`:''}</td><td>${p.stock|0}</td><td>${p.hidden?'<span class="pillx">Hidden</span>':p.featured?'<span class="pillx s-confirmed">Featured</span>':'<span class="pillx s-delivered">Live</span>'}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-e="${esc(p.id)}">Edit</button> <button class="btn red sm" data-d="${esc(p.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan=6 style="color:var(--muted)">No products.</td></tr>';
     $$('[data-e]').forEach(b=>b.onclick=()=>pform(b.dataset.e));
     $$('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this product permanently?'))return;try{await Store.deleteProduct(b.dataset.d);await load();toast('Deleted');shell()}catch(e){fail(e)}});};
-  $('#main').innerHTML=`<h1>Products</h1>${demoNote()}<div class="bar"><input class="inp" id="pq" placeholder="Search products…"><select class="sel" id="pc"><option value="">All categories</option>${catOrder().map(c=>`<option value="${esc(c.id)}">${esc(catName(c.id))}</option>`).join('')}</select><button class="btn" id="np" style="margin-left:auto">+ Add product</button></div><div class="tw"><table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr><tbody id="ptb"></tbody></table></div>`;
-  $('#pq').oninput=e=>{q=e.target.value.toLowerCase();draw()};$('#pc').onchange=e=>{cf=e.target.value;draw()};$('#np').onclick=()=>pform();draw();
+  $('#main').innerHTML=`<h1>Products</h1>${demoNote()}<div class="bar"><input class="inp" id="pq" placeholder="Search products…"><select class="sel" id="pc"><option value="">All categories</option>${catOrder().map(c=>`<option value="${esc(c.id)}">${esc(catName(c.id))}</option>`).join('')}</select><button class="btn ghost" id="imp" style="margin-left:auto">Import many</button><button class="btn" id="np">+ Add product</button></div><div class="tw"><table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr><tbody id="ptb"></tbody></table></div>`;
+  $('#pq').oninput=e=>{q=e.target.value.toLowerCase();draw()};$('#pc').onchange=e=>{cf=e.target.value;draw()};$('#np').onclick=()=>pform();$('#imp').onclick=importMany;draw();
 }
+
+function importMany(){
+  modal(`<h2>Import many products</h2><div class="note">1) Choose the <b>products.json</b> file I gave you. 2) Choose all the photos together. Each photo is matched by its file name. Products are created one by one; you can leave this page open and watch the count.</div><div class="fld"><label>products.json</label><input type="file" id="ij" accept=".json,application/json"></div><div class="fld" style="margin-top:12px"><label>Photos (select all)</label><input type="file" id="ip" accept="image/*" multiple></div><div id="ist" style="margin:14px 0;color:var(--muted)"></div><div style="display:flex;gap:10px"><button class="btn" id="ig">Start import</button><button class="btn ghost" id="cx">Close</button></div>`);
+  $('#cx').onclick=closeMod;
+  $('#ig').onclick=async()=>{
+    const jf=$('#ij').files[0],ph=[...$('#ip').files];if(!jf)return toast('Choose products.json');
+    let list;try{list=JSON.parse(await jf.text())}catch(e){return toast('products.json is not valid')}
+    const byName={};ph.forEach(f=>byName[f.name.toLowerCase()]=f);
+    const cid=k=>{k=String(k||'').toLowerCase();const c=cats.find(c=>c.id===k)||cats.find(c=>catName(c.id).toLowerCase().includes(k));return c?c.id:(cats[0]&&cats[0].id)};
+    const have=new Set(prods.map(p=>p.name.toLowerCase()));let ok=0,skip=0,bad=[];$('#ig').disabled=true;
+    for(let i=0;i<list.length;i++){const it=list[i];$('#ist').textContent=`Working… ${i+1} of ${list.length} (done ${ok}, skipped ${skip})`;
+      try{if(have.has(String(it.name).toLowerCase())){skip++;continue}
+        const files=[it.file].concat(it.more||[]).filter(Boolean).map(n=>byName[String(n).toLowerCase()]);
+        if(!files.length||files.some(f=>!f)){bad.push(it.name+' (photo missing)');continue}
+        const images=[];for(const f of files)images.push(await Store.upload(f));
+        const pr={id:uid('p-'),category:cid(it.category),name:it.name,price:+it.price||0,oldPrice:+it.oldPrice||0,desc:it.desc||'',images,stock:+it.stock||0,featured:!!it.featured,hidden:false,weight:.5,options:[],specs:it.specs||[],createdAt:Date.now()-i};
+        await Store.saveProduct(pr);ok++}catch(e){bad.push(it.name+' ('+(e.message||e)+')')}}
+    await load();$('#ist').innerHTML=`<b>Finished.</b> Added ${ok}, skipped ${skip} (already there).${bad.length?'<br>Problems:<br>'+bad.map(esc).join('<br>'):''}`;$('#ig').disabled=false;toast('Import finished');
+  };
+}
+
 function pform(id){
   if(!cats.length)return toast('Create a category first.');
   const p=id?JSON.parse(JSON.stringify(prods.find(x=>x.id===id))):{id:uid('p-'),category:cats[0].id,name:'',price:0,oldPrice:0,desc:'',images:[],stock:10,featured:false,hidden:false,weight:.5,options:[],createdAt:Date.now()};
