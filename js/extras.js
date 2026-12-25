@@ -158,8 +158,6 @@ Z.page.cart=async function(){
     /* tapped product photo becomes the product page photo (shared-element morph) */
     const im=a.matches('.card')?a.querySelector('.im'):null;
     d.querySelectorAll('.vt-src').forEach(x=>{x.style.viewTransitionName='';x.classList.remove('vt-src')});
-    if(im){im.style.viewTransitionName='pimg';im.classList.add('vt-src')}
-    if(VT&&im)return;
     if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
     e.preventDefault();Z.go(u.href);
   });
