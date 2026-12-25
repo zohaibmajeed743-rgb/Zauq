@@ -9,7 +9,9 @@ const OPTS={
   dial:[['Forest','#1E4A34','#357a56','#f3edd8'],['Cream','#EFE6CB','#FBF6E6','#1c2a22'],['Midnight','#101820','#243445','#f3edd8'],['Sand','#CDBB92','#E6D8B4','#2b2416']],
   strap:[['Tan','#9b6a3c','#6b4423'],['Black','#2a2a2a','#111'],['Green','#3c8860','#1f5a3c'],['Brown','#6a4630','#3b2415']],
   case:[['Steel','#e7e0c9','#8c8772'],['Gold','#f0d78c','#9a7a32'],['Rose','#f0c4b0','#a06a58']]};
+const SKC=n=>Array(n).fill('<div class="card"><div class="im"></div><div class="meta"><div class="sk" style="height:16px;width:62%;margin-top:4px"></div></div></div>').join('');
 page.home=async function(){
+  {const h=$('#hsTrack');if(h)h.innerHTML=SKC(4)}
   const[cats,all,S]=await Promise.all([Store.categories(),Store.products(),Store.settings()]);
   const prods=await withCat(all),tops=cats.filter(c=>!c.parent);
   $('#heroSub').textContent=S.tagline;
@@ -54,6 +56,7 @@ page.home=async function(){
 };
 
 page.shop=async function(){
+  {const g=$('#shopGrid');if(g)g.innerHTML=SKC(8)}
   const[cats,all]=await Promise.all([Store.categories(),Store.products()]);
   const prods=await withCat(all),u=new URLSearchParams(location.search),PER=12;
   const top=Math.max(1000,Math.ceil(Math.max(...prods.map(p=>p.price),1000)/500)*500);
