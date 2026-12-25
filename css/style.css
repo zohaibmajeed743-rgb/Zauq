@@ -666,3 +666,20 @@ body main,body .foot{animation:none!important}
   .hs-pill{display:none!important}
 }
 .nav a{white-space:nowrap}
+
+/* lower sections cream instead of green */
+.dark,.stmt{background:var(--cream2,#E9E1C8);color:var(--deep)}
+.dark .eyebrow,.stmt .eyebrow{color:var(--green)}
+.stmt p em,.dark h2 em{color:var(--green)}
+.cta-band{background:var(--cream2,#E9E1C8)}
+.cta-band .btn.light{background:var(--green);color:var(--cream);border-color:var(--green)}
+.dark .stats{background:rgba(14,42,29,.16);border-color:rgba(14,42,29,.16)}
+.dark .stat span{color:var(--muted)}
+.xcap i{color:rgba(14,42,29,.12)}
+.xcap span{color:var(--muted)}
+.dark .stat{background:var(--cream)}
+.cta-band{border-top:1px solid var(--line)}
+.xw-in .ph{-webkit-mask:none;mask:none;border:0;backdrop-filter:none}
+.xw-in .ph-t{clip-path:inset(0 0 64% 0);filter:none}.xw-in .ph-b{clip-path:inset(68% 0 0 0);filter:none}.xw-in .ph-m{clip-path:inset(34% 0 30% 0)}
+.xw-in .ph-g{clip-path:inset(34% 0 30% 0)}
+.xw-in .ph-g{display:none}
